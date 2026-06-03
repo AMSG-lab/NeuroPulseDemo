@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>NeuroPulse — App Biométrica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0c0c11;
+  --bg2: #14141b;
+  --bg3: #1c1c26;
+  --border: #252530;
+  --border2: #2e2e3e;
+  --text: #e8e8f0;
+  --text2: #9090a8;
+  --text3: #505068;
+  --gold: #c8922a;
+  --gold2: #f0c060;
+  --gold-dim: #2a1e08;
+  --green: #1aaa7a;
+  --green-dim: #0a2218;
+  --amber: #e09030;
+  --amber-dim: #281808;
+  --red: #d84040;
+  --red-dim: #220808;
+  --purple: #8878d8;
+  --purple-dim: #181228;
+  --teal: #18c8a8;
+  --blue: #4090e0;
+  --pink: #d050a0;
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 30px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #08080e;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.phone-wrap {
+  position: relative;
+  width: 375px;
+  max-width: 100%;
+}
+.phone {
+  width: 375px;
+  max-width: 100%;
+  background: var(--bg);
+  border-radius: 44px;
+  border: 7px solid #1e1e28;
+  overflow: hidden;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.8), inset 0 0 0 1px #2a2a38;
+  position: relative;
+}
+.notch {
+  height: 44px;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+}
+.notch-time { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text); font-weight: 500; }
+.notch-icons { display: flex; gap: 5px; align-items: center; color: var(--text); font-size: 14px; }
+
+/* PROGRESS BAR */
+.prog-bar { height: 2px; background: var(--bg3); }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); transition: width 0.5s cubic-bezier(.4,0,.2,1); }
+
+/* SCROLL AREA */
+.scroll-area {
+  height: 620px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scroll-area::-webkit-scrollbar { display: none; }
+
+/* SCREEN */
+.screen { min-height: 620px; }
+.page { display: none; animation: fadeIn 0.25s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* NAV BAR */
+.nav-bar {
+  height: 72px;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 8px 8px;
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  cursor: pointer; padding: 8px 12px; border-radius: var(--r-sm);
+  color: var(--text3); transition: all 0.2s; min-width: 52px;
+}
+.nav-item:hover { color: var(--text2); }
+.nav-item.active { color: var(--gold); }
+.nav-item i { font-size: 22px; }
+.nav-item span { font-size: 10px; font-weight: 500; letter-spacing: 0.3px; }
+
+/* COMMON COMPONENTS */
+.section-label {
+  font-size: 11px; color: var(--text3); letter-spacing: 0.8px;
+  text-transform: uppercase; padding: 14px 20px 8px; font-weight: 500;
+}
+.card {
+  margin: 0 16px 12px;
+  background: var(--bg2);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.card-pad { padding: 16px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  border-radius: 20px; padding: 4px 12px; font-size: 11px; font-weight: 500;
+}
+.badge-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(26,170,122,0.25); }
+.badge-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(224,144,48,0.25); }
+.badge-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(216,64,64,0.25); }
+.btn-primary {
+  width: 100%; padding: 14px; border-radius: var(--r-md); border: none;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: #1a0e00; font-size: 14px; font-weight: 600;
+  font-family: 'DM Sans', sans-serif; cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+  letter-spacing: 0.3px;
+}
+.btn-primary:hover { opacity: 0.92; }
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+.btn-ghost {
+  width: 44px; height: 44px; border-radius: var(--r-sm); border: 1px solid var(--border2);
+  background: var(--bg3); color: var(--text2); font-size: 16px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s;
+}
+.btn-ghost:hover { background: var(--border); }
+
+/* ═══════ ONBOARDING ═══════ */
+.onboard-wrap { padding: 20px 20px 24px; }
+.onboard-icon {
+  width: 68px; height: 68px; border-radius: 24px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px; font-size: 28px;
+}
+.onboard-title { font-size: 22px; font-weight: 600; color: var(--text); margin-bottom: 8px; line-height: 1.3; }
+.onboard-sub { font-size: 14px; color: var(--text2); line-height: 1.7; margin-bottom: 20px; }
+.info-banner {
+  border-radius: var(--r-md); padding: 14px; margin-bottom: 20px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.info-banner-green { background: var(--green-dim); border: 1px solid rgba(26,170,122,0.25); }
+.info-banner-gold { background: var(--gold-dim); border: 1px solid rgba(200,146,42,0.25); }
+.info-banner i { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.info-banner-green i { color: var(--green); }
+.info-banner-gold i { color: var(--gold); }
+.info-banner p { font-size: 12px; line-height: 1.6; color: var(--text2); }
+.info-banner strong { color: var(--text); }
+
+/* SURVEY OPTIONS */
+.opt-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.opt {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: var(--r-md); padding: 14px;
+  cursor: pointer; transition: all 0.15s;
+}
+.opt:hover { border-color: var(--border); background: var(--bg3); }
+.opt.selected { border-color: var(--gold); background: var(--gold-dim); }
+.opt-ico { width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
+.opt-body { flex: 1; }
+.opt-label { font-size: 13px; color: var(--text); font-weight: 500; }
+.opt-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.check-circle {
+  width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--border2);
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; font-size: 11px; color: transparent;
+}
+.opt.selected .check-circle { background: var(--gold); border-color: var(--gold); color: #1a0e00; }
+.check-square {
+  width: 20px; height: 20px; border-radius: 7px; border: 1.5px solid var(--border2);
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; font-size: 11px; color: transparent;
+}
+.opt.selected .check-square { background: var(--gold); border-color: var(--gold); color: #1a0e00; }
+.nav-row { display: flex; gap: 8px; margin-top: 4px; }
+.nav-row .btn-primary { flex: 1; }
+.step-hint { font-size: 11px; color: var(--text3); text-align: center; margin-bottom: 14px; }
+
+/* SURVEY WARN */
+.survey-warn {
+  border-radius: var(--r-sm); padding: 12px; margin-top: 4px; margin-bottom: 8px;
+  display: none; flex-direction: column; gap: 4px;
+}
+.survey-warn.show { display: flex; }
+.survey-warn-gold { background: var(--gold-dim); border: 1px solid rgba(200,146,42,0.3); }
+.survey-warn-red { background: var(--red-dim); border: 1px solid rgba(216,64,64,0.25); }
+.survey-warn p { font-size: 11px; line-height: 1.6; }
+.survey-warn-gold p { color: #a07030; }
+.survey-warn-red p { color: #a04040; }
+.survey-warn strong { color: var(--text2); }
+
+/* ═══════ HOME ═══════ */
+.greeting-row { padding: 16px 20px 8px; display: flex; align-items: center; justify-content: space-between; }
+.greeting-name { font-size: 20px; font-weight: 600; color: var(--text); }
+.greeting-sub { font-size: 13px; color: var(--text3); margin-top: 1px; }
+.avatar-sm { width: 40px; height: 40px; border-radius: 14px; background: var(--purple-dim); border: 1px solid var(--purple); display: flex; align-items: center; justify-content: center; color: var(--purple); font-size: 18px; }
+.pulse-card { margin: 4px 16px 12px; background: var(--bg2); border-radius: var(--r-xl); border: 1px solid var(--border); padding: 20px; text-align: center; }
+.wave-svg { width: 100%; height: 44px; margin-bottom: 4px; }
+.bpm-big { font-family: 'DM Mono', monospace; font-size: 56px; font-weight: 500; line-height: 1; transition: color 0.6s; }
+.bpm-unit { font-size: 12px; color: var(--text3); letter-spacing: 1.5px; margin-top: 4px; font-weight: 500; }
+.sem-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; }
+.sem-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bg3); transition: all 0.4s; }
+.sem-dot.on { transform: scale(1.4); }
+.sem-label { font-size: 13px; font-weight: 600; transition: color 0.4s; letter-spacing: 0.3px; }
+.alert-banner {
+  margin: 0 16px 12px; background: var(--gold-dim);
+  border: 1px solid rgba(200,146,42,0.4); border-radius: var(--r-lg); padding: 16px;
+  display: none;
+}
+.alert-banner.show { display: block; }
+.alert-title { font-size: 13px; font-weight: 600; color: var(--gold2); margin-bottom: 6px; }
+.alert-body { font-size: 12px; color: #907030; line-height: 1.6; margin-bottom: 12px; }
+.alert-row { display: flex; gap: 8px; }
+.alert-btn-main { flex: 1; padding: 10px; border-radius: var(--r-sm); border: none; background: var(--gold); color: #1a0e00; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+.alert-btn-sec { padding: 10px 14px; border-radius: var(--r-sm); border: 1px solid var(--border2); background: transparent; color: var(--text3); font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+.mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px 12px; }
+.mini-card { background: var(--bg2); border-radius: var(--r-lg); border: 1px solid var(--border); padding: 14px; }
+.mc-lbl { font-size: 11px; color: var(--text3); margin-bottom: 6px; font-weight: 500; }
+.mc-val { font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 500; color: var(--text); }
+.mc-sub { font-size: 10px; color: var(--text3); margin-top: 3px; }
+
+/* ═══════ HISTORY ═══════ */
+.hist-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.hist-item:last-child { border-bottom: none; }
+.hdot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.hinfo { flex: 1; }
+.htime { font-size: 11px; color: var(--text3); }
+.hdesc { font-size: 13px; color: var(--text); margin-top: 2px; font-weight: 500; }
+.hval { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; }
+.chart-wrap { padding: 0 16px; margin-bottom: 12px; }
+
+/* ═══════ BREATHING ═══════ */
+.breath-screen { padding: 20px; text-align: center; }
+.breath-title { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.breath-sub { font-size: 13px; color: var(--text3); margin-bottom: 28px; }
+.breath-ring-wrap { position: relative; width: 180px; height: 180px; margin: 0 auto 24px; }
+.breath-outer-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+}
+.breath-inner {
+  width: 110px; height: 110px; border-radius: 50%;
+  background: var(--bg2); border: 2px solid var(--purple);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s linear; flex-direction: column; gap: 2px;
+}
+.breath-inner-txt { font-size: 12px; font-weight: 500; color: var(--purple); }
+.breath-phase-lbl { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.breath-count { font-family: 'DM Mono', monospace; font-size: 40px; font-weight: 500; color: var(--purple); margin-bottom: 16px; }
+.breath-prog-wrap { height: 3px; background: var(--bg3); border-radius: 2px; margin-bottom: 14px; }
+.breath-prog-fill { height: 100%; background: var(--purple); border-radius: 2px; transition: width 0.1s linear; }
+.breath-cycles { font-size: 12px; color: var(--text3); margin-bottom: 24px; }
+
+/* ═══════ LEARN ═══════ */
+.topic-card {
+  margin: 0 16px 10px; background: var(--bg2); border-radius: var(--r-lg);
+  border: 1px solid var(--border); display: flex; align-items: center;
+  gap: 12px; padding: 16px; cursor: pointer; transition: all 0.15s;
+}
+.topic-card:hover { border-color: var(--border2); background: var(--bg3); }
+.topic-ico { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 20px; }
+.topic-info { flex: 1; }
+.topic-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.topic-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+.detail-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px 10px; }
+.detail-title { font-size: 16px; font-weight: 600; color: var(--text); }
+.cblock { margin: 0 16px 12px; background: var(--bg2); border-radius: var(--r-lg); border: 1px solid var(--border); padding: 16px; }
+.cblock-title { font-size: 12px; font-weight: 600; margin-bottom: 10px; letter-spacing: 0.3px; }
+.ctext { font-size: 13px; color: var(--text2); line-height: 1.75; }
+.sig-row { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.sig-row:last-child { border-bottom: none; }
+.sig-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.sig-txt { font-size: 13px; color: var(--text); font-weight: 500; }
+.sig-sub-txt { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.diff-col { border-radius: var(--r-md); padding: 12px; border: 1px solid; }
+.diff-lbl { font-size: 11px; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 8px; }
+.diff-item { font-size: 11px; color: var(--text2); padding: 3px 0; line-height: 1.5; }
+.myth-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.myth-item:last-child { border-bottom: none; }
+.myth-false { font-size: 11px; color: var(--red); margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
+.myth-true { font-size: 12px; color: var(--text2); line-height: 1.65; }
+.scale-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.scale-row:last-child { border-bottom: none; }
+.scale-num { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+.scale-name { font-size: 13px; color: var(--text); font-weight: 500; }
+.scale-desc { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.help-card { margin: 0 16px 12px; background: var(--green-dim); border: 1px solid rgba(26,170,122,0.3); border-radius: var(--r-lg); padding: 16px; }
+.help-title { font-size: 13px; font-weight: 600; color: var(--green); margin-bottom: 6px; }
+.help-text { font-size: 12px; color: #306050; line-height: 1.65; margin-bottom: 12px; }
+.help-btn { width: 100%; padding: 11px; border-radius: var(--r-md); border: none; background: var(--green); color: #04342C; font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+
+/* ═══════ QUIZ ═══════ */
+.qprog-wrap { display: flex; gap: 5px; margin-bottom: 18px; }
+.qpip { height: 3px; flex: 1; border-radius: 2px; background: var(--bg3); transition: background 0.3s; }
+.qpip.done { background: var(--purple); }
+.quiz-q { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 14px; line-height: 1.55; }
+.qopt {
+  display: block; width: 100%; text-align: left;
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: var(--r-md); padding: 13px 15px;
+  font-size: 13px; color: var(--text2); cursor: pointer;
+  margin-bottom: 8px; transition: all 0.15s;
+  font-family: 'DM Sans', sans-serif;
+}
+.qopt:hover { background: var(--bg3); }
+.qopt.correct { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+.qopt.wrong { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+.qfb { font-size: 12px; line-height: 1.65; padding: 12px; border-radius: var(--r-sm); margin-top: 4px; display: none; }
+.qnext { width: 100%; padding: 13px; border-radius: var(--r-md); border: none; background: var(--purple); color: #e8e4ff; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 12px; display: none; font-family: 'DM Sans', sans-serif; }
+
+/* ═══════ PROFILE ═══════ */
+.profile-header { padding: 20px 20px 14px; display: flex; align-items: center; gap: 14px; }
+.avatar-lg { width: 58px; height: 58px; border-radius: 20px; background: var(--purple-dim); border: 1px solid var(--purple); display: flex; align-items: center; justify-content: center; color: var(--purple); font-size: 24px; }
+.profile-name { font-size: 18px; font-weight: 600; color: var(--text); }
+.profile-sub { font-size: 12px; color: var(--text3); margin-top: 3px; }
+.profile-row { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.15s; }
+.profile-row:hover { background: var(--bg2); }
+.profile-row-ico { width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
+.profile-row-info { flex: 1; }
+.profile-row-title { font-size: 13px; color: var(--text); font-weight: 500; }
+.profile-row-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.result-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; margin: 2px 3px 0 0; }
+
+/* SCENARIO BUTTONS */
+.scenario-bar { display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; flex-wrap: wrap; }
+.scn-btn { font-size: 11px; padding: 6px 14px; border-radius: 20px; border: 1px solid #2a2a3a; background: #0c0c14; color: #6060a0; cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+.scn-btn.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold2); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="phone-wrap">
+  <!-- Scenario buttons above phone -->
+  <div class="scenario-bar">
+    <button class="scn-btn active" id="scn-calma" onclick="setScenario('calma')">Calma</button>
+    <button class="scn-btn" id="scn-tension" onclick="setScenario('tension')">Tensión</button>
+    <button class="scn-btn" id="scn-alerta" onclick="setScenario('alerta')">Alerta</button>
+  </div>
+
+  <div class="phone">
+    <div class="notch">
+      <span class="notch-time">9:41</span>
+      <div class="notch-icons">
+        <i class="ti ti-wifi"></i>
+        <i class="ti ti-battery-2"></i>
+      </div>
+    </div>
+
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+
+    <div class="scroll-area" id="scroll-area">
+      <div class="screen" id="screen">
+
+        <!-- ══════════════ ONBOARDING 0: BIENVENIDA ══════════════ -->
+        <div class="page active" id="pg-ob0">
+          <div class="onboard-wrap">
+            <div class="onboard-icon" style="background:var(--purple-dim); border:1px solid var(--purple);">
+              <i class="ti ti-heart-rate-monitor" style="color:var(--purple); font-size:28px"></i>
+            </div>
+            <div class="onboard-title">Bienvenida a<br>NeuroPulse</div>
+            <div class="onboard-sub">Tu pendiente inteligente monitorea tu ritmo cardíaco y te ayuda a gestionar el estrés académico en tiempo real, de forma discreta y elegante.</div>
+            <div class="info-banner info-banner-green" style="margin-bottom:12px;">
+              <i class="ti ti-shield-lock" style="color:var(--green)"></i>
+              <p><strong>Tus datos son privados.</strong> Protegidos bajo Ley 1581 de Colombia. Solo tú y tu orientadora autorizada pueden verlos.</p>
+            </div>
+            <div class="info-banner info-banner-gold">
+              <i class="ti ti-user-heart" style="color:var(--gold)"></i>
+              <p>Antes de empezar, necesitamos conocer un poco sobre tu salud para <strong>personalizar las alertas</strong> solo para ti.</p>
+            </div>
+            <button class="btn-primary" onclick="goPage('pg-ob1')">Comenzar →</button>
+          </div>
+        </div>
+
+        <!-- ══════════════ ONBOARDING 1: DATOS BÁSICOS ══════════════ -->
+        <div class="page" id="pg-ob1">
+          <div class="onboard-wrap">
+            <div class="step-hint">Paso 1 de 6 · Datos básicos</div>
+            <div class="onboard-title" style="font-size:18px; margin-bottom:8px">¿Cómo te llamas?</div>
+            <div class="onboard-sub" style="margin-bottom:16px">Solo tu nombre, para personalizar la app.</div>
+            <input id="input-name" type="text" placeholder="Escribe tu nombre..." value="Valentina"
+              style="width:100%;padding:14px;border-radius:var(--r-md);border:1px solid var(--border2);background:var(--bg2);color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;margin-bottom:16px;"
+              oninput="checkName()">
+            <div class="onboard-sub" style="margin-bottom:16px">¿Qué grado cursas?</div>
+            <div class="opt-list">
+              <div class="opt" onclick="selectSingle(this,'grado')" data-val="9">
+                <div class="opt-ico" style="background:var(--bg3)">📚</div>
+                <div class="opt-body"><div class="opt-label">9° grado</div></div>
+                <div class="check-circle"><i class="ti ti-check"></i></div>
+              </div>
+              <div class="opt" onclick="selectSingle(this,'grado')" data-val="10">
+                <div class="opt-ico" style="background:var(--bg3)">📚</div>
+                <div class="opt-body"><div class="opt-label">10° grado</div></div>
+                <div class="check-circle"><i class="ti ti-check"></i></div>
+              </div>
+              <div class="opt" onclick="selectSingle(this,'grado')" data-val="11">
+                <div class="opt-ico" style="background:var(--bg3)">📚</div>
+                <div class="opt-body"><div class="opt-label">11° grado</div></div>
+                <div class="check-circle"><i class="ti ti-check"></i></div>
+              </div>
+            </div>
+            <div class="nav-row">
+              <button class="btn-ghost" onclick="goPage('pg-ob0')"><i class="ti ti-arrow-left"></i></button>
+              <button class="btn-primary" id="n-ob1" onclick="goPage('pg-ob2')">Continuar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════ ONBOARDING 2: RESPIRATORIO ══════════════ -->
+        <div class="page" id="pg-ob2">
+          <div class="onboard-wrap">
+            <div class="step-hint">Paso 2 de 6 · Condiciones respiratorias</div>
+            <div class="onboard-title" style="font-size:18px; margin-bottom:6px">¿Tienes alguna condición respiratoria?</div>
+            <div class="onboard-sub" style="margin-bottom:16px">Esto nos ayuda a diferenciar síntomas respiratorios del estrés en las alertas.</div>
+            <div class="opt-list">
+              <div class="opt" onclick="selectSingle(this,'resp')" data-val="asma">
+                <div class="opt-ico" style="background:#1a1018"><i class="ti ti-lungs" style="color:#D85A30"></i></div>
+                <div class="opt-body"><div class="opt-label">Asma</div><div class="opt-sub">Diagnosticada por médico</div></div>
+                <div class="check-circle"><i class="ti ti-check"></i></div>
+              </div>
+              <div class="opt" onclick="selectSingle(this,'resp')" data-val="rinitis">
+                <div class="opt-ico" style="background:#1a1018"><i class="ti ti-wind" style="color:#E09030"></i></div>
+                <div class="opt-body"><div class="opt-label">Rinitis alérgica</div></div>
+                <div class="check-circle"><i class="ti ti-check"></i></div>
+              </div>
+              <div class="opt" onclick="selectSingle(this,'resp')" data-val="otra">
+                <div class="opt-ico" style="background:var(--bg3)"><i class="ti ti-dots" style="color:var(--text3)"></i></div>
+                <div class="opt-body"><div class="opt-label">Otra condición respiratoria</div></div>
+                <div class="check-circle"><i class="ti ti-check"></i></div>
+              </div>
+              <div class="opt" onclick="selectSingle(this,'resp')" data-val="ninguna">
+                <div class="opt-ico" style="background:var(--green-dim)"><i class="ti ti-check" style="color:var(--green)"></i></div>
+                <div class="opt-body"><div class="opt-label">Sin condiciones respiratorias</div></div>
+                <div class="check-circle"><i class="ti ti-check"></i></div>
+              </div>
+            </div>
+            <div class="survey-warn survey-warn-gold" id="warn-asma">
+              <p><strong>Ajuste automático:</strong> Si tienes asma, los umbrales de alerta se elevarán para evitar confundir una crisis respiratoria con estrés. Las técnicas de respiración incluirán una advertencia especial.</p>
+            </div>
+            <div class="nav-row">
+              <button class="btn-ghost" onclick="goPage('pg-ob1')"><i class="ti ti-arrow-left"></i></button>
+              <button class="btn-primary" id="n-ob2" disabled onclick="goPage('pg-ob3')">Continuar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════ ONBOARDING 3: CARDIOVASCULAR ══════════════ -->
+        <div class="page" id="pg-ob3">
+          <div class="onboard-wrap">
+            <div class="step-hint">Paso 3 de 6 · Condiciones del corazón</div>
+            <div class="onboard-title" style="font-size:18px; margin-bottom:6px">¿Tienes alguna condición cardíaca?</div>
+            <div class="onboard-sub" style="margin-bottom:16px">Algunas condiciones afectan el ritmo cardíaco y el HRV directamente.</div>
+            <div class="opt-list">
+              <div class="opt" onclick="selectSingle(this,'cardio')" data-val="taquicardia">
+                <div class="opt-ico" style="background:var(--red-dim)"><i class="ti ti-heart-rate-monitor" style="color:var(--red)"></i></div>
+                <div class="opt-body"><div class="opt-label">Taquicardia o arritmia</div><div class="opt-sub">Ritmo irregular o acelerado</div></div>
+                <div class="check-circle"><i class="ti ti-check"></i></div>
+              </div>
+              <div class="opt" onclick="selectSingle(this,'cardio')" data-val="hipotension">
+                <div class="opt-ico" style="background:var(--red-dim)"><i class="ti ti-activity" style="color:var(--red)"></i></div>
+                <div class="opt-body"><div class="opt-label">Presión baja (hipotensión)</div><div class="opt-sub">Mareos al pararse</div></div>
+                <div class="check-circle"><i class="ti ti-check"></i></div>
+              </div>
+              <div class="opt" onclick="selectSingle(this,'cardio')" data-val="otra">
+                <div class="opt-ico" style="background:var(--bg3)"><i class="ti ti-dots" style="color:var(--text3)"></i></div>
+                <div class="opt-body"><div class="opt-label">Otra condición cardíaca</div></div>
+                <div class="check-circle"><i class="ti ti-check"></i></div>
+              </div>
+              <div class="opt" onclick="selectSingle(this,'cardio')" data-val="ninguna">
+                <div class="opt-ico" style="background:var(--green-dim)"><i class="ti ti-check" style="color:var(--green)"></i></div>
+                <div class="opt-body"><div class="opt-label">Sin condiciones cardíacas</div></div>
+                <div class="check-circle"><i class="ti ti-check"></i></div>
+              </div>
+            </div>
+            <div class="nav-row">
+              <button class="btn-ghost" onclick="goPage('pg-ob2')"><i class="ti ti-arrow-left"></i></button>
+              <button class="btn-primary" id="n-ob3" disabled onclick="goPage('pg-ob4')">Continuar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════ ONBOARDING 4: OTRAS CONDICIONES ══════════════ -->
+        <div class="page" id="pg-ob4">
+          <div class="onboard-wrap">
+            <div class="step-hint">Paso 4 de 6 · Otras condiciones</div>
+            <div class="onboard-title" style="font-size:18px; margin-bottom:6px">¿Tienes alguna de estas condiciones?</div>
+            <div class="onboard-sub" style="margin-bottom:16px">Puedes marcar varias si aplica.</div>
+            <div class="opt-list">
+              <div class="opt" onclick="selectMulti(this,'otras')" data-val="anemia">
+                <div class="opt-ico" style="background:var(--red-dim)"><i class="ti ti-droplet" style="color:var(--red)"></i></div>
+                <div class="opt-body"><div class="opt-label">Anemia</div></div>
+                <div class="check-square"><i class="ti ti-check"></i></div>
+              </div>
+              <div class="opt" onclick="selectMulti(this,'otras')" data-val="tiroides">
+                <div class="opt-ico" style="background:var(--amber-dim)"><i class="ti ti-bolt" style="color:var(--amber)"></i></div>
+                <div class="opt-body"><div class="opt-label">Problemas de tiroides</div><div class="opt-sub">Hipo o hipertiroidismo</div></div>
+                <div class="check-square"><i class="ti ti-check"></i></div>
+              </div>
+              <div class="opt" onclick="selectMulti(this,'otras')" data-val="diabetes">
+                <div class="opt-ico" style="background:var(--green-dim)"><i class="ti ti-droplet-half" style="color:var(--green)"></i></div>
+                <div class="opt-body"><div class="opt-label">Diabetes</div></div>
+                <div class="check-square"><i class="ti ti-check"></i></div>
+              </div>
+              <div class="opt" onclick="selectMulti(this,'otras','exclusive')" data-val="ninguna">
+                <div class="opt-ico" style="background:var(--green-dim)"><i class="ti ti-check" style="color:var(--green)"></i></div>
+                <div class="opt-body"><div class="opt-label">Ninguna de las anteriores</div></div>
+                <div class="check-square"><i class="ti ti-check"></i></div>
+              </div>
+            </div>
+            <div class="nav-row">
+              <button class="btn-ghost" onclick="goPage('pg-ob3')"><i class="ti ti-arrow-left"></i></button>
+              <button class="btn-primary" id="n-ob4" disabled onclick="goPage('pg-ob5')">Continuar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════ ONBOARDING 5: SALUD MENTAL ══════════════ -->
+        <div class="page" id="pg-ob5">
+          <div class="onboard-wrap">
+            <div class="step-hint">Paso 5 de 6 · Bienestar emocional</div>
+            <div class="onboard-title" style="font-size:18px; margin-bottom:6px">¿Has tenido diagnóstico de alguna de estas condiciones?</div>
+            <div class="onboard-sub" style="margin-bottom:16px">Esta información es completamente privada. Solo ajusta el tono de los mensajes.</div>
+            <div class="opt-list">
+              <div class="opt" onclick="selectMulti(this,'mental')" data-val="ansiedad">
+                <div class="opt-ico" style="background:var(--purple-dim)"><i class="ti ti-brain" style="color:var(--purple)"></i></div>
+                <div class="opt-body"><div class="opt-label">Trastorno de ansiedad</div></div>
+                <div class="check-square"><i class="ti ti-check"></i></div>
+              </div>
+              <div class="opt" onclick="selectMulti(this,'mental')" data-val="depresion">
+                <div class="opt-ico" style="background:var(--purple-dim)"><i class="ti ti-moon" style="color:var(--purple)"></i></div>
+                <div class="opt-body"><div class="opt-label">Depresión</div></div>
+                <div class="check-square"><i class="ti ti-check"></i></div>
+              </div>
+              <div class="opt" onclick="selectMulti(this,'mental')" data-val="tdah">
+                <div class="opt-ico" style="background:var(--amber-dim)"><i class="ti ti-focus" style="color:var(--amber)"></i></div>
+                <div class="opt-body"><div class="opt-label">TDAH</div></div>
+                <div class="check-square"><i class="ti ti-check"></i></div>
+              </div>
+              <div class="opt" onclick="selectMulti(this,'mental','exclusive')" data-val="ninguna">
+                <div class="opt-ico" style="background:var(--green-dim)"><i class="ti ti-check" style="color:var(--green)"></i></div>
+                <div class="opt-body"><div class="opt-label">Ninguna / prefiero no decir</div></div>
+                <div class="check-square"><i class="ti ti-check"></i></div>
+              </div>
+            </div>
+            <div class="nav-row">
+              <button class="btn-ghost" onclick="goPage('pg-ob4')"><i class="ti ti-arrow-left"></i></button>
+              <button class="btn-primary" id="n-ob5" disabled onclick="goPage('pg-ob6')">Continuar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════ ONBOARDING 6: MEDICAMENTOS ══════════════ -->
+        <div class="page" id="pg-ob6">
+          <div class="onboard-wrap">
+            <div class="step-hint">Paso 6 de 6 · Medicamentos</div>
+            <div class="onboard-title" style="font-size:18px; margin-bottom:6px">¿Tomas algún medicamento regular?</div>
+            <div class="onboard-sub" style="margin-bottom:16px">Algunos afectan el ritmo cardíaco. No necesitas especificar cuál.</div>
+            <div class="opt-list">
+              <div class="opt" onclick="selectSingle(this,'med')" data-val="corazon">
+                <div class="opt-ico" style="background:var(--red-dim)"><i class="ti ti-pill" style="color:var(--red)"></i></div>
+                <div class="opt-body"><div class="opt-label">Sí, para el corazón / presión</div><div class="opt-sub">Betabloqueadores, antihipertensivos</div></div>
+                <div class="check-circle"><i class="ti ti-check"></i></div>
+              </div>
+              <div class="opt" onclick="selectSingle(this,'med')" data-val="tiroides">
+                <div class="opt-ico" style="background:var(--amber-dim)"><i class="ti ti-pill" style="color:var(--amber)"></i></div>
+                <div class="opt-body"><div class="opt-label">Sí, para la tiroides</div></div>
+                <div class="check-circle"><i class="ti ti-check"></i></div>
+              </div>
+              <div class="opt" onclick="selectSingle(this,'med')" data-val="otro">
+                <div class="opt-ico" style="background:var(--purple-dim)"><i class="ti ti-pill" style="color:var(--purple)"></i></div>
+                <div class="opt-body"><div class="opt-label">Sí, otro medicamento</div></div>
+                <div class="check-circle"><i class="ti ti-check"></i></div>
+              </div>
+              <div class="opt" onclick="selectSingle(this,'med')" data-val="ninguno">
+                <div class="opt-ico" style="background:var(--green-dim)"><i class="ti ti-check" style="color:var(--green)"></i></div>
+                <div class="opt-body"><div class="opt-label">No tomo medicamentos regulares</div></div>
+                <div class="check-circle"><i class="ti ti-check"></i></div>
+              </div>
+            </div>
+            <div class="nav-row">
+              <button class="btn-ghost" onclick="goPage('pg-ob5')"><i class="ti ti-arrow-left"></i></button>
+              <button class="btn-primary" id="n-ob6" disabled onclick="finishOnboarding()">Ver mi perfil →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══════════════ ONBOARDING 7: RESUMEN ══════════════ -->
+        <div class="page" id="pg-ob7">
+          <div class="onboard-wrap">
+            <div style="text-align:center; margin-bottom:20px;">
+              <div style="width:64px;height:64px;border-radius:22px;background:var(--green-dim);border:1px solid var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
+                <i class="ti ti-check" style="color:var(--green);font-size:28px"></i>
+              </div>
+              <div style="font-size:18px;font-weight:600;color:var(--text);margin-bottom:6px;">¡Todo listo, <span id="profile-name-display">Valentina</span>!</div>
+              <div style="font-size:13px;color:var(--text3);line-height:1.65;">Tu perfil está configurado. NeuroPulse ajustará las alertas especialmente para ti.</div>
+            </div>
+            <div class="card card-pad" style="margin-bottom:12px;">
+              <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:12px;letter-spacing:0.3px;">PERFIL DE SALUD</div>
+              <div id="profile-summary"></div>
+            </div>
+            <div class="card card-pad" style="margin-bottom:16px;">
+              <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:12px;letter-spacing:0.3px;">UMBRALES PERSONALIZADOS</div>
+              <div id="umbrales-summary"></div>
+            </div>
+            <div style="font-size:11px;color:var(--text3);text-align:center;margin-bottom:14px;line-height:1.65;">NeuroPulse no es un dispositivo médico.<br>No reemplaza el diagnóstico profesional.</div>
+            <button class="btn-primary" onclick="goMainApp()">Ir a mi dashboard →</button>
+          </div>
+        </div>
+
+        <!-- ══════════════ MAIN APP: HOME ══════════════ -->
+        <div class="page" id="pg-home">
+          <div class="greeting-row">
+            <div>
+              <div class="greeting-name">Hola, <span id="home-name">Valentina</span></div>
+              <div class="greeting-sub" id="home-date">Martes · 9:41 am</div>
+            </div>
+            <div class="avatar-sm"><i class="ti ti-user"></i></div>
+          </div>
+          <div style="padding:0 20px 12px;">
+            <span class="badge badge-green" id="conn-badge"><span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block"></span> NeuroPulse conectado</span>
+          </div>
+          <div class="pulse-card">
+            <svg class="wave-svg" viewBox="0 0 300 44" preserveAspectRatio="none">
+              <path id="wave-path" d="M0 22 L30 22 L38 10 L43 32 L48 6 L53 36 L58 22 L88 22 L96 10 L101 32 L106 6 L111 36 L116 22 L146 22 L154 10 L159 32 L164 6 L169 36 L174 22 L204 22 L212 10 L217 32 L222 6 L227 36 L232 22 L262 22 L270 10 L275 32 L280 6 L285 36 L290 22 L300 22" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="bpm-big" id="bpm-display" style="color:var(--green)">72</div>
+            <div class="bpm-unit">LATIDOS POR MINUTO</div>
+            <div class="sem-row">
+              <div class="sem-dot on" id="dot-g" style="background:var(--green)"></div>
+              <div class="sem-dot" id="dot-a"></div>
+              <div class="sem-dot" id="dot-r"></div>
+              <span class="sem-label" id="sem-lbl" style="color:var(--green)">Tranquila</span>
+            </div>
+          </div>
+          <div class="alert-banner" id="alert-banner">
+            <div class="alert-title"><i class="ti ti-alert-triangle" style="font-size:13px;vertical-align:-2px;margin-right:4px"></i> Tu cuerpo está bajo presión</div>
+            <div class="alert-body">Tu ritmo cardíaco lleva varios minutos elevado. ¿Tienes 2 minutos para ti?</div>
+            <div class="alert-row">
+              <button class="alert-btn-main" onclick="navTo('pg-breath')">Respirar ahora</button>
+              <button class="alert-btn-sec" onclick="document.getElementById('alert-banner').classList.remove('show')">Ahora no</button>
+            </div>
+          </div>
+          <div class="mini-grid">
+            <div class="mini-card"><div class="mc-lbl">HRV</div><div class="mc-val" id="hrv-val">48ms</div><div class="mc-sub" id="hrv-sub">Buena variabilidad</div></div>
+            <div class="mini-card"><div class="mc-lbl">Estrés hoy</div><div class="mc-val" id="stress-val">18%</div><div class="mc-sub" id="stress-sub">Nivel bajo</div></div>
+            <div class="mini-card"><div class="mc-lbl">Racha</div><div class="mc-val">3 días</div><div class="mc-sub">con NeuroPulse</div></div>
+            <div class="mini-card"><div class="mc-lbl">Ejercicios</div><div class="mc-val">2</div><div class="mc-sub">esta semana</div></div>
+          </div>
+        </div>
+
+        <!-- ══════════════ MAIN APP: HISTORIAL ══════════════ -->
+        <div class="page" id="pg-history">
+          <div class="section-label">Hoy</div>
+          <div class="card card-pad">
+            <div class="hist-item"><div class="hdot" style="background:var(--red)"></div><div class="hinfo"><div class="htime">10:42 am · Matemáticas</div><div class="hdesc">Pico de tensión detectado</div></div><div class="hval" style="color:var(--red)" id="h-peak">108</div></div>
+            <div class="hist-item"><div class="hdot" style="background:var(--purple)"></div><div class="hinfo"><div class="htime">10:44 am</div><div class="hdesc">Ejercicio de respiración · 5 min</div></div><div class="hval" style="color:var(--purple)">-14</div></div>
+            <div class="hist-item"><div class="hdot" style="background:var(--amber)"></div><div class="hinfo"><div class="htime">12:15 pm · Receso</div><div class="hdesc">Zona amarilla sostenida</div></div><div class="hval" style="color:var(--amber)">91</div></div>
+            <div class="hist-item"><div class="hdot" style="background:var(--green)"></div><div class="hinfo"><div class="htime">Ahora</div><div class="hdesc">Ritmo cardíaco normal</div></div><div class="hval" style="color:var(--green)" id="h-now">72</div></div>
+          </div>
+          <div class="section-label">Esta semana</div>
+          <div class="chart-wrap"><canvas id="weekChart" height="90"></canvas></div>
+          <div class="section-label">Promedio semanal</div>
+          <div class="mini-grid">
+            <div class="mini-card"><div class="mc-lbl">BPM promedio</div><div class="mc-val">78</div><div class="mc-sub">esta semana</div></div>
+            <div class="mini-card"><div class="mc-lbl">HRV promedio</div><div class="mc-val">41ms</div><div class="mc-sub">esta semana</div></div>
+          </div>
+        </div>
+
+        <!-- ══════════════ MAIN APP: TÉCNICAS ══════════════ -->
+        <div class="page" id="pg-tips">
+          <div class="section-label">Técnicas para ti</div>
+          <div class="topic-card" onclick="navTo('pg-breath')">
+            <div class="topic-ico" style="background:var(--purple-dim)"><i class="ti ti-wind" style="color:var(--purple)"></i></div>
+            <div class="topic-info"><div class="topic-title">Coherencia cardíaca</div><div class="topic-sub">5 min · Más efectiva · Guiada</div></div>
+            <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+          </div>
+          <div class="topic-card">
+            <div class="topic-ico" style="background:var(--green-dim)"><i class="ti ti-brain" style="color:var(--green)"></i></div>
+            <div class="topic-info"><div class="topic-title">Grounding 5-4-3-2-1</div><div class="topic-sub">2 min · Para ansiedad social</div></div>
+            <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+          </div>
+          <div class="topic-card">
+            <div class="topic-ico" style="background:var(--amber-dim)"><i class="ti ti-zzz" style="color:var(--amber)"></i></div>
+            <div class="topic-info"><div class="topic-title">Relajación muscular</div><div class="topic-sub">2 min · Tensión física</div></div>
+            <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+          </div>
+          <div class="topic-card">
+            <div class="topic-ico" style="background:var(--red-dim)"><i class="ti ti-heart" style="color:var(--red)"></i></div>
+            <div class="topic-info"><div class="topic-title">Respiración 4-7-8</div><div class="topic-sub">2 min · Calma rápida</div></div>
+            <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+          </div>
+        </div>
+
+        <!-- ══════════════ MAIN APP: RESPIRACIÓN ══════════════ -->
+        <div class="page" id="pg-breath">
+          <div class="detail-header">
+            <button class="btn-ghost" onclick="navTo('pg-tips')"><i class="ti ti-arrow-left"></i></button>
+            <div class="detail-title">Coherencia cardíaca</div>
+          </div>
+          <div class="breath-screen">
+            <div class="breath-sub">Sigue el círculo · Inhala 5s · Exhala 6s</div>
+            <div class="breath-ring-wrap">
+              <div class="breath-outer-ring">
+                <div class="breath-inner" id="b-inner">
+                  <i class="ti ti-wind" style="color:var(--purple);font-size:20px" id="b-icon"></i>
+                  <span class="breath-inner-txt" id="b-inner-txt">inhala</span>
+                </div>
+              </div>
+            </div>
+            <div class="breath-phase-lbl" id="b-phase">Inhala</div>
+            <div class="breath-count" id="b-count">5</div>
+            <div class="breath-prog-wrap"><div class="breath-prog-fill" id="b-prog" style="width:0%"></div></div>
+            <div class="breath-cycles" id="b-cycles">Ciclo 1 de 5</div>
+            <button class="btn-ghost" style="width:auto;padding:10px 24px;color:var(--text2);" onclick="stopBreath();navTo('pg-tips')">Salir</button>
+          </div>
+        </div>
+
+        <!-- ══════════════ MAIN APP: APRENDER ══════════════ -->
+        <div class="page" id="pg-learn">
+          <div id="learn-list-view">
+            <div class="section-label">Aprende sobre tu bienestar</div>
+            <div class="topic-card" onclick="showLearn('estres')">
+              <div class="topic-ico" style="background:#1a1018"><i class="ti ti-flame" style="color:#D85A30"></i></div>
+              <div class="topic-info"><div class="topic-title">¿Qué es el estrés?</div><div class="topic-sub">Señales, causas y tu cuerpo</div></div>
+              <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+            </div>
+            <div class="topic-card" onclick="showLearn('ansiedad')">
+              <div class="topic-ico" style="background:var(--purple-dim)"><i class="ti ti-heart-rate-monitor" style="color:var(--pink)"></i></div>
+              <div class="topic-info"><div class="topic-title">Estrés vs. ansiedad</div><div class="topic-sub">¿Cuál es la diferencia?</div></div>
+              <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+            </div>
+            <div class="topic-card" onclick="showLearn('cuerpo')">
+              <div class="topic-ico" style="background:var(--green-dim)"><i class="ti ti-activity" style="color:var(--green)"></i></div>
+              <div class="topic-info"><div class="topic-title">Lo que siente tu cuerpo</div><div class="topic-sub">Pulso, HRV y señales físicas</div></div>
+              <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+            </div>
+            <div class="topic-card" onclick="showLearn('mitos')">
+              <div class="topic-ico" style="background:var(--amber-dim)"><i class="ti ti-bulb" style="color:var(--amber)"></i></div>
+              <div class="topic-info"><div class="topic-title">Mitos y realidades</div><div class="topic-sub">Lo que crees vs. lo que es cierto</div></div>
+              <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+            </div>
+            <div class="topic-card" onclick="showLearn('quiz')">
+              <div class="topic-ico" style="background:var(--purple-dim)"><i class="ti ti-tournament" style="color:var(--purple)"></i></div>
+              <div class="topic-info"><div class="topic-title">Mini test</div><div class="topic-sub">4 preguntas · 2 minutos</div></div>
+              <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+            </div>
+            <div class="help-card">
+              <div class="help-title"><i class="ti ti-shield-heart" style="font-size:13px;vertical-align:-1px;margin-right:4px"></i>Si necesitas hablar con alguien</div>
+              <div class="help-text">Tu orientadora está para escucharte, sin juicios. Reconocer que necesitas ayuda es fortaleza, no debilidad.</div>
+              <button class="help-btn">Contactar orientadora</button>
+            </div>
+          </div>
+          <div id="learn-detail-view" style="display:none"></div>
+        </div>
+
+        <!-- ══════════════ MAIN APP: PERFIL ══════════════ -->
+        <div class="page" id="pg-profile">
+          <div class="profile-header">
+            <div class="avatar-lg"><i class="ti ti-user"></i></div>
+            <div>
+              <div class="profile-name" id="profile-name-big">Valentina</div>
+              <div class="profile-sub" id="profile-grado-big">11° grado</div>
+              <span class="badge badge-green" style="margin-top:6px;"><span style="width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block"></span> Dispositivo conectado</span>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:12px;">
+            <div class="profile-row">
+              <div class="profile-row-ico" style="background:var(--red-dim)"><i class="ti ti-heart-rate-monitor" style="color:var(--red)"></i></div>
+              <div class="profile-row-info"><div class="profile-row-title">Condiciones de salud</div><div class="profile-row-sub" id="pr-condiciones">Sin condiciones registradas</div></div>
+              <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+            </div>
+            <div class="profile-row">
+              <div class="profile-row-ico" style="background:var(--gold-dim)"><i class="ti ti-adjustments" style="color:var(--gold)"></i></div>
+              <div class="profile-row-info"><div class="profile-row-title">Umbrales personalizados</div><div class="profile-row-sub" id="pr-umbrales">Estándar</div></div>
+              <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+            </div>
+          </div>
+          <div class="card">
+            <div class="profile-row">
+              <div class="profile-row-ico" style="background:var(--purple-dim)"><i class="ti ti-bell" style="color:var(--purple)"></i></div>
+              <div class="profile-row-info"><div class="profile-row-title">Notificaciones</div><div class="profile-row-sub">Máx. 2 por hora</div></div>
+              <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+            </div>
+            <div class="profile-row">
+              <div class="profile-row-ico" style="background:var(--green-dim)"><i class="ti ti-lock" style="color:var(--green)"></i></div>
+              <div class="profile-row-info"><div class="profile-row-title">Privacidad y datos</div><div class="profile-row-sub">Ley 1581 Colombia</div></div>
+              <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+            </div>
+            <div class="profile-row" onclick="resetApp()">
+              <div class="profile-row-ico" style="background:var(--red-dim)"><i class="ti ti-refresh" style="color:var(--red)"></i></div>
+              <div class="profile-row-info"><div class="profile-row-title">Reiniciar onboarding</div><div class="profile-row-sub">Editar perfil de salud</div></div>
+              <i class="ti ti-chevron-right" style="color:var(--text3)"></i>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end screen -->
+    </div><!-- end scroll-area -->
+
+    <!-- NAV BAR -->
+    <div class="nav-bar" id="main-nav" style="display:none">
+      <div class="nav-item active" id="nav-home" onclick="navTo('pg-home')"><i class="ti ti-home"></i><span>Inicio</span></div>
+      <div class="nav-item" id="nav-history" onclick="navTo('pg-history')"><i class="ti ti-chart-line"></i><span>Historial</span></div>
+      <div class="nav-item" id="nav-tips" onclick="navTo('pg-tips')"><i class="ti ti-sparkles"></i><span>Técnicas</span></div>
+      <div class="nav-item" id="nav-learn" onclick="navTo('pg-learn')"><i class="ti ti-book"></i><span>Aprender</span></div>
+      <div class="nav-item" id="nav-profile" onclick="navTo('pg-profile')"><i class="ti ti-user"></i><span>Perfil</span></div>
+    </div>
+
+  </div><!-- end phone -->
+</div><!-- end phone-wrap -->
+
+<script>
+// ── STATE ──────────────────────────────────────────────
+const state = {
+  name: 'Valentina', grado: '11', resp: null, cardio: null,
+  otras: [], mental: [], med: null,
+  inApp: false, currentBpm: 72
+};
+const multiAnswers = { otras: [], mental: [] };
+
+// ── ONBOARDING NAVIGATION ──────────────────────────────
+const onboardPages = ['pg-ob0','pg-ob1','pg-ob2','pg-ob3','pg-ob4','pg-ob5','pg-ob6','pg-ob7'];
+const onboardProgress = { 'pg-ob0':0,'pg-ob1':12,'pg-ob2':28,'pg-ob3':44,'pg-ob4':60,'pg-ob5':76,'pg-ob6':92,'pg-ob7':100 };
+
+function goPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('prog-fill').style.width = (onboardProgress[id]||0)+'%';
+  document.getElementById('scroll-area').scrollTop = 0;
+}
+
+function checkName() {
+  // always enabled since we have default
+}
+
+function selectSingle(el, key) {
+  const step = el.closest('.page') || el.closest('.onboard-wrap');
+  const container = el.closest('.opt-list') || el.parentElement;
+  container.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  state[key] = el.dataset.val;
+  // enable next button
+  const pg = el.closest('.page');
+  if(pg) { const nb=pg.querySelector('.btn-primary[disabled]'); if(nb) nb.disabled=false; const nb2=pg.querySelector('button.btn-primary'); if(nb2) nb2.disabled=false; }
+  // special warns
+  if(key==='resp') {
+    const w=document.getElementById('warn-asma');
+    if(w) w.className='survey-warn survey-warn-gold'+(el.dataset.val==='asma'?' show':'');
+  }
+}
+
+function selectMulti(el, key, mode) {
+  const val = el.dataset.val;
+  const isExclusive = mode==='exclusive' || val==='ninguna';
+  const container = el.closest('.opt-list') || el.parentElement;
+  if(isExclusive) {
+    container.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+    el.classList.add('selected');
+    multiAnswers[key] = [val];
+  } else {
+    container.querySelectorAll('.opt[data-val="ninguna"]').forEach(o=>o.classList.remove('selected'));
+    multiAnswers[key] = multiAnswers[key].filter(v=>v!=='ninguna');
+    if(el.classList.contains('selected')) { el.classList.remove('selected'); multiAnswers[key]=multiAnswers[key].filter(v=>v!==val); }
+    else { el.classList.add('selected'); if(!multiAnswers[key].includes(val)) multiAnswers[key].push(val); }
+    if(multiAnswers[key].length===0) { container.querySelectorAll('.opt[data-val="ninguna"]').forEach(o=>o.classList.add('selected')); multiAnswers[key]=['ninguna']; }
+  }
+  state[key] = multiAnswers[key];
+  const pg = el.closest('.page');
+  if(pg) { const nb=pg.querySelector('button.btn-primary'); if(nb) nb.disabled=false; }
+}
+
+function finishOnboarding() {
+  state.name = document.getElementById('input-name').value || 'Valentina';
+  buildProfileSummary();
+  goPage('pg-ob7');
+}
+
+function buildProfileSummary() {
+  const lblMap = {
+    asma:'Asma',rinitis:'Rinitis alérgica',otra:'Otra respiratoria',ninguna:'Sin condición',
+    taquicardia:'Taquicardia/arritmia',hipotension:'Hipotensión',
+    anemia:'Anemia',tiroides:'Tiroides',diabetes:'Diabetes',
+    ansiedad:'Ansiedad',depresion:'Depresión',tdah:'TDAH',
+    corazon:'Medicamento cardíaco',otro:'Otro medicamento',ninguno:'Sin medicamentos'
+  };
+  const colMap = {
+    asma:'var(--red)',rinitis:'var(--amber)',otra:'var(--text3)',ninguna:'var(--green)',
+    taquicardia:'var(--red)',hipotension:'var(--amber)',anemia:'var(--red)',
+    tiroides:'var(--amber)',diabetes:'var(--green)',ansiedad:'var(--purple)',
+    depresion:'var(--purple)',tdah:'var(--amber)',corazon:'var(--red)',
+    otro:'var(--purple)',ninguno:'var(--green)'
+  };
+  const all = [state.resp, state.cardio, ...(state.otras||[]), ...(state.mental||[]), state.med].filter(Boolean).filter(v=>v!=='ninguna'&&v!=='ninguno');
+  const el = document.getElementById('profile-summary');
+  if(all.length===0) { el.innerHTML='<div style="font-size:13px;color:var(--green)">Sin condiciones registradas · Umbrales estándar</div>'; }
+  else { el.innerHTML = all.map(v=>`<span class="result-chip" style="background:rgba(0,0,0,0.3);border:1px solid ${colMap[v]||'var(--border)'};color:${colMap[v]||'var(--text2)'};">${lblMap[v]||v}</span>`).join(''); }
+  const adjusts = [];
+  if(state.resp==='asma') adjusts.push('Umbral verde: 65–92 BPM');
+  else adjusts.push('Umbral verde: 65–80 BPM');
+  if(state.cardio==='taquicardia') adjusts.push('HRV: indicador secundario');
+  if((state.otras||[]).includes('anemia')) adjusts.push('Línea base recalibrada');
+  const el2 = document.getElementById('umbrales-summary');
+  el2.innerHTML = adjusts.map(a=>`<div style="font-size:12px;color:var(--text2);padding:5px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;"><span style="width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block;flex-shrink:0"></span>${a}</div>`).join('');
+}
+
+function goMainApp() {
+  state.inApp = true;
+  state.name = document.getElementById('input-name').value || 'Valentina';
+  document.getElementById('home-name').textContent = state.name;
+  document.getElementById('profile-name-display').textContent = state.name;
+  document.getElementById('profile-name-big').textContent = state.name;
+  const gradoMap = {'9':'9° grado','10':'10° grado','11':'11° grado'};
+  document.getElementById('profile-grado-big').textContent = gradoMap[state.grado]||'11° grado';
+  // set profile conditions display
+  const all = [state.resp, state.cardio, ...(state.otras||[]), ...(state.mental||[])].filter(Boolean).filter(v=>v!=='ninguna');
+  document.getElementById('pr-condiciones').textContent = all.length>0 ? all.length+' condición(es) registrada(s)' : 'Sin condiciones registradas';
+  document.getElementById('pr-umbrales').textContent = state.resp==='asma' ? 'Ajustados (asma)' : 'Estándar';
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pg-home').classList.add('active');
+  document.getElementById('main-nav').style.display='flex';
+  document.getElementById('prog-fill').style.width='0%';
+  renderWeekChart();
+  setScenario('calma');
+}
+
+function resetApp() {
+  state.inApp=false; state.resp=null; state.cardio=null; state.otras=[]; state.mental=[]; state.med=null;
+  multiAnswers.otras=[]; multiAnswers.mental=[];
+  document.getElementById('main-nav').style.display='none';
+  goPage('pg-ob0');
+}
+
+// ── MAIN APP NAVIGATION ─────────────────────────────────
+const navPages = ['pg-home','pg-history','pg-tips','pg-breath','pg-learn','pg-profile'];
+const navIds = {
+  'pg-home':'nav-home','pg-history':'nav-history','pg-tips':'nav-tips',
+  'pg-learn':'nav-learn','pg-profile':'nav-profile'
+};
+
+function navTo(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(navIds[id]) document.getElementById(navIds[id]).classList.add('active');
+  document.getElementById('scroll-area').scrollTop=0;
+  if(id==='pg-breath') startBreath();
+  else stopBreath();
+  if(id==='pg-history') renderWeekChart();
+  if(id==='pg-learn') { document.getElementById('learn-list-view').style.display='block'; document.getElementById('learn-detail-view').style.display='none'; }
+}
+
+// ── SCENARIO ────────────────────────────────────────────
+const scenarios = {
+  calma:  { bpm:72,  hrv:'48ms', stress:'18%', ss:'Nivel bajo',  hs:'Buena variabilidad',   color:'var(--green)',  lbl:'Tranquila',   dots:[1,0,0], alert:false, wc:'var(--green)' },
+  tension:{ bpm:94,  hrv:'31ms', stress:'52%', ss:'Nivel medio', hs:'Variabilidad baja',    color:'var(--amber)',  lbl:'Atención',    dots:[0,1,0], alert:false, wc:'var(--amber)' },
+  alerta: { bpm:112, hrv:'18ms', stress:'78%', ss:'Nivel alto',  hs:'Variabilidad muy baja',color:'var(--red)',    lbl:'Alta presión',dots:[0,0,1], alert:true,  wc:'var(--red)'   }
+};
+
+function setScenario(name) {
+  const s=scenarios[name]; state.currentBpm=s.bpm;
+  document.getElementById('bpm-display').textContent=s.bpm;
+  document.getElementById('bpm-display').style.color=s.color;
+  document.getElementById('hrv-val').textContent=s.hrv;
+  document.getElementById('hrv-sub').textContent=s.hs;
+  document.getElementById('stress-val').textContent=s.stress;
+  document.getElementById('stress-sub').textContent=s.ss;
+  document.getElementById('h-now').textContent=s.bpm;
+  document.getElementById('h-peak').textContent=s.bpm==='alerta'?'120':s.bpm>90?s.bpm:'108';
+  document.getElementById('sem-lbl').textContent=s.lbl;
+  document.getElementById('sem-lbl').style.color=s.color;
+  const dc=['var(--green)','var(--amber)','var(--red)'],di=['dot-g','dot-a','dot-r'];
+  di.forEach((id,i)=>{ const el=document.getElementById(id); el.style.background=s.dots[i]?dc[i]:'var(--bg3)'; el.classList.toggle('on',!!s.dots[i]); });
+  document.getElementById('wave-path').style.stroke=s.wc;
+  document.getElementById('alert-banner').classList.toggle('show',s.alert);
+  ['calma','tension','alerta'].forEach(k=>{ const b=document.getElementById('scn-'+k); if(b){b.classList.toggle('active',k===name);} });
+  if(state.inApp) renderWeekChart();
+}
+
+// ── WEEK CHART ─────────────────────────────────────────
+function renderWeekChart() {
+  const canvas=document.getElementById('weekChart');
+  if(!canvas) return;
+  if(canvas._ch) canvas._ch.destroy();
+  canvas._ch=new Chart(canvas.getContext('2d'),{
+    type:'line',
+    data:{ labels:['Lun','Mar','Mié','Jue','Vie','Sáb','Hoy'], datasets:[{
+      data:[74,88,70,95,82,68,state.currentBpm],
+      borderColor:'var(--purple)', backgroundColor:'rgba(136,120,216,0.08)',
+      borderWidth:2, pointRadius:4, pointBackgroundColor:'var(--purple)',
+      tension:0.45, fill:true
+    }]},
+    options:{ plugins:{legend:{display:false}}, scales:{
+      x:{ticks:{color:'#505068',font:{size:10,family:'DM Sans'}},grid:{color:'#1c1c26'}},
+      y:{ticks:{color:'#505068',font:{size:10,family:'DM Sans'}},grid:{color:'#1c1c26'},min:55,max:125}
+    }, animation:{duration:500} }
+  });
+}
+
+// ── BREATHING ──────────────────────────────────────────
+let bInt=null, bPhIdx=0, bCnt=0, bCyc=0;
+const bPh=[{lbl:'Inhala',txt:'inhala',dur:50,col:'var(--purple)',sz:'138px'},{lbl:'Exhala',txt:'exhala',dur:60,col:'var(--blue)',sz:'90px'}];
+
+function startBreath(){
+  stopBreath(); bPhIdx=0; bCnt=0; bCyc=0; updateBreathUI();
+  bInt=setInterval(()=>{
+    bCnt++;
+    const ph=bPh[bPhIdx];
+    const pct=Math.round((bCnt/ph.dur)*100);
+    document.getElementById('b-prog').style.width=Math.min(pct,100)+'%';
+    document.getElementById('b-count').textContent=Math.max(Math.ceil((ph.dur-bCnt)/10),0);
+    if(bCnt>=ph.dur){ bCnt=0; bPhIdx=(bPhIdx+1)%2;
+      if(bPhIdx===0){ bCyc++; if(bCyc>=5){ stopBreath();
+        document.getElementById('b-phase').textContent='Completado';
+        document.getElementById('b-count').textContent='';
+        document.getElementById('b-inner').style.borderColor='var(--green)';
+        document.getElementById('b-inner-txt').textContent='bien'; return; } }
+      updateBreathUI(); }
+  },100);
+}
+function stopBreath(){ if(bInt){clearInterval(bInt);bInt=null;} }
+function updateBreathUI(){
+  const ph=bPh[bPhIdx];
+  document.getElementById('b-phase').textContent=ph.lbl;
+  document.getElementById('b-inner-txt').textContent=ph.txt;
+  document.getElementById('b-inner').style.width=ph.sz;
+  document.getElementById('b-inner').style.height=ph.sz;
+  document.getElementById('b-inner').style.borderColor=ph.col;
+  document.getElementById('b-prog').style.background=ph.col;
+  document.getElementById('b-cycles').textContent='Ciclo '+(bCyc+1)+' de 5';
+}
+
+// ── LEARN CONTENT ──────────────────────────────────────
+const learnContent = {
+  estres: `
+    <div class="detail-header"><button class="btn-ghost" onclick="backLearn()"><i class="ti ti-arrow-left"></i></button><div class="detail-title">¿Qué es el estrés?</div></div>
+    <div class="cblock"><div class="cblock-title" style="color:#D85A30">La respuesta de alarma</div><p class="ctext">El estrés es la respuesta natural de tu cuerpo ante un desafío. No es malo por sí solo: en dosis pequeñas te ayuda a concentrarte y rendir mejor. El problema es cuando se vuelve constante y acumulado.</p></div>
+    <div class="cblock"><div class="cblock-title" style="color:var(--text)">Señales físicas</div>
+      <div class="sig-row"><div class="sig-dot" style="background:var(--red)"></div><div><div class="sig-txt">Corazón acelerado sin razón física</div><div class="sig-sub-txt">Lo que mide NeuroPulse directamente</div></div></div>
+      <div class="sig-row"><div class="sig-dot" style="background:var(--amber)"></div><div><div class="sig-txt">Tensión en hombros, cuello o mandíbula</div><div class="sig-sub-txt">Señal muscular de alerta</div></div></div>
+      <div class="sig-row"><div class="sig-dot" style="background:var(--amber)"></div><div><div class="sig-txt">Dificultad para dormir o concentrarte</div><div class="sig-sub-txt">El cerebro no puede "apagarse"</div></div></div>
+      <div class="sig-row"><div class="sig-dot" style="background:var(--text3)"></div><div><div class="sig-txt">Irritabilidad o ganas de llorar</div><div class="sig-sub-txt">Respuesta emocional al agotamiento</div></div></div>
+    </div>
+    <div class="cblock"><div class="cblock-title" style="color:var(--text)">¿Por qué sube el pulso?</div><p class="ctext">Cuando tu cerebro detecta un "peligro" (un examen, una exposición, un conflicto), libera cortisol y adrenalina. Esas hormonas aceleran el corazón para prepararte. NeuroPulse detecta ese momento antes de que tú lo notes conscientemente.</p></div>`,
+  ansiedad: `
+    <div class="detail-header"><button class="btn-ghost" onclick="backLearn()"><i class="ti ti-arrow-left"></i></button><div class="detail-title">Estrés vs. ansiedad</div></div>
+    <div class="cblock"><div class="diff-grid">
+      <div class="diff-col" style="background:#1a100e;border-color:#993C1D"><div class="diff-lbl" style="color:#D85A30">ESTRÉS</div><div class="diff-item">Tiene causa concreta</div><div class="diff-item">Aparece y desaparece</div><div class="diff-item">Pasa con la situación</div><div class="diff-item">Tu cuerpo "sabe" por qué</div></div>
+      <div class="diff-col" style="background:var(--purple-dim);border-color:#6a3a8a"><div class="diff-lbl" style="color:var(--pink)">ANSIEDAD</div><div class="diff-item">Puede no tener causa</div><div class="diff-item">Persiste sola</div><div class="diff-item">Sensación de peligro</div><div class="diff-item">Difícil de explicar</div></div>
+    </div></div>
+    <div class="cblock"><div class="cblock-title" style="color:var(--text)">¿Cuándo es normal?</div><p class="ctext">Sentir nervios antes de un examen es estrés normal. Sentir miedo intenso todos los días sin saber por qué, o evitar situaciones por miedo, puede ser ansiedad que merece atención. Ninguna de las dos es tu culpa ni significa que eres débil.</p></div>
+    <div class="cblock"><div class="cblock-title" style="color:var(--pink)">Lo que NeuroPulse detecta</div><p class="ctext">El sensor mide señales fisiológicas que suben tanto en el estrés como en la ansiedad. No diagnostica, pero muestra patrones. Si tu pulso sube frecuentemente sin razón aparente, es información valiosa para compartir con tu orientadora.</p></div>`,
+  cuerpo: `
+    <div class="detail-header"><button class="btn-ghost" onclick="backLearn()"><i class="ti ti-arrow-left"></i></button><div class="detail-title">Lo que siente tu cuerpo</div></div>
+    <div class="cblock"><div class="cblock-title" style="color:var(--green)">Tu escala personal</div>
+      <div class="scale-row"><div class="scale-num" style="background:var(--green-dim);color:var(--green)">1–2</div><div><div class="scale-name">Tranquila</div><div class="scale-desc">65–80 BPM · HRV alto · respiras fácil</div></div></div>
+      <div class="scale-row"><div class="scale-num" style="background:var(--amber-dim);color:var(--amber)">3–4</div><div><div class="scale-name">Alerta leve</div><div class="scale-desc">80–95 BPM · un poco tensa · atenta</div></div></div>
+      <div class="scale-row"><div class="scale-num" style="background:var(--amber-dim);color:#BA7517">5–6</div><div><div class="scale-name">Presión moderada</div><div class="scale-desc">95–108 BPM · mandíbula tensa</div></div></div>
+      <div class="scale-row"><div class="scale-num" style="background:var(--red-dim);color:var(--red)">7–8</div><div><div class="scale-name">Alta presión</div><div class="scale-desc">108–120 BPM · cuerpo en alerta total</div></div></div>
+      <div class="scale-row"><div class="scale-num" style="background:#200808;color:#A32D2D">9–10</div><div><div class="scale-name">Crisis</div><div class="scale-desc">+120 BPM · busca ayuda inmediata</div></div></div>
+    </div>
+    <div class="cblock"><div class="cblock-title" style="color:var(--text)">¿Qué es el HRV?</div><p class="ctext">HRV (variabilidad del ritmo cardíaco) es la pequeña diferencia en tiempo entre un latido y el siguiente. Cuando estás relajada esa diferencia es mayor. Bajo estrés los latidos se vuelven más mecánicos y el HRV baja. Es la señal más honesta de tu sistema nervioso.</p></div>`,
+  mitos: `
+    <div class="detail-header"><button class="btn-ghost" onclick="backLearn()"><i class="ti ti-arrow-left"></i></button><div class="detail-title">Mitos y realidades</div></div>
+    <div class="cblock">
+      <div class="myth-item"><div class="myth-false"><i class="ti ti-x" style="font-size:10px"></i>"El estrés es solo mental"</div><div class="myth-true">El estrés produce cambios físicos reales y medibles: sube el pulso, se tensan los músculos, se frena la digestión. NeuroPulse lo demuestra en tiempo real.</div></div>
+      <div class="myth-item"><div class="myth-false"><i class="ti ti-x" style="font-size:10px"></i>"Tener ansiedad es ser débil"</div><div class="myth-true">Es una respuesta del sistema nervioso, no un defecto de carácter. Muchas personas exitosas la experimentan. Reconocerla es inteligencia emocional.</div></div>
+      <div class="myth-item"><div class="myth-false"><i class="ti ti-x" style="font-size:10px"></i>"Respirar profundo no sirve"</div><div class="myth-true">La respiración lenta activa el nervio vago, el freno natural del sistema de estrés. Hay evidencia científica. Tu sensor lo confirma: el HRV sube en minutos.</div></div>
+      <div class="myth-item"><div class="myth-false"><i class="ti ti-x" style="font-size:10px"></i>"Si me relajo, rindo menos"</div><div class="myth-true">El estrés moderado activa el rendimiento. El estrés crónico lo destruye. NeuroPulse busca el punto óptimo, no apagar toda tu energía.</div></div>
+    </div>`
+};
+
+const quizData = [
+  { q:'¿Qué diferencia al estrés de la ansiedad?', opts:['El estrés es más grave','El estrés tiene causa concreta; la ansiedad puede no tenerla','La ansiedad solo la tienen adultos','Son lo mismo'], correct:1, fb:'Exacto. El estrés responde a algo concreto. La ansiedad puede aparecer sin causa clara y persistir más tiempo.' },
+  { q:'Cuando el HRV baja, ¿qué significa?', opts:['Que el corazón está enfermo','Que el cuerpo está bajo presión','Que debes ir al médico urgente','Que tienes mala condición física'], correct:1, fb:'Correcto. El HRV bajo indica sistema nervioso en modo alerta. No es enfermedad, pero sí señal de que el cuerpo necesita recuperarse.' },
+  { q:'¿Qué rango de BPM corresponde a una adolescente tranquila?', opts:['50–60 BPM','65–80 BPM','90–100 BPM','100–110 BPM'], correct:1, fb:'Bien. En reposo y calma, el corazón de una adolescente sana late entre 65 y 80 veces por minuto.' },
+  { q:'¿Qué ocurre cuando respiras lento y profundo?', opts:['Nada, es un mito','Se activa el nervio vago y baja el estrés','Sube la presión arterial','El cerebro recibe menos oxígeno'], correct:1, fb:'Exacto. La respiración lenta activa el nervio vago, el freno natural del sistema de estrés. La ciencia lo respalda.' }
+];
+let qIdx=0, qAnswered=false;
+
+function showLearn(id) {
+  document.getElementById('learn-list-view').style.display='none';
+  const det=document.getElementById('learn-detail-view');
+  det.style.display='block';
+  if(id==='quiz') { det.innerHTML=buildQuizHTML(); qIdx=0; qAnswered=false; renderQuiz(); }
+  else det.innerHTML = learnContent[id] || '';
+  document.getElementById('scroll-area').scrollTop=0;
+}
+function backLearn() {
+  document.getElementById('learn-list-view').style.display='block';
+  document.getElementById('learn-detail-view').style.display='none';
+}
+function buildQuizHTML() {
+  return `<div class="detail-header"><button class="btn-ghost" onclick="backLearn()"><i class="ti ti-arrow-left"></i></button><div class="detail-title">Mini test</div></div><div style="padding:0 16px 20px"><div class="qprog-wrap" id="qprog"></div><div id="qarea"></div></div>`;
+}
+function renderQuiz() {
+  qAnswered=false;
+  const prog=document.getElementById('qprog');
+  if(!prog) return;
+  prog.innerHTML=quizData.map((_,i)=>`<div class="qpip ${i<qIdx?'done':''}"></div>`).join('');
+  const area=document.getElementById('qarea');
+  if(qIdx>=quizData.length) { area.innerHTML=`<div style="text-align:center;padding:24px 0"><i class="ti ti-rosette" style="color:var(--purple);font-size:48px;display:block;margin-bottom:12px"></i><div style="font-size:17px;font-weight:600;color:var(--text);margin-bottom:8px">¡Completado!</div><div style="font-size:13px;color:var(--text3);line-height:1.65;margin-bottom:20px">Ya conoces las bases del estrés y la ansiedad. Ese conocimiento es tu primera herramienta.</div><button onclick="qIdx=0;renderQuiz()" style="padding:12px 24px;border-radius:var(--r-md);border:1px solid var(--border2);background:var(--bg2);color:var(--text2);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif">Repetir test</button></div>`; return; }
+  const q=quizData[qIdx];
+  area.innerHTML=`<div class="quiz-q">${q.q}</div>${q.opts.map((o,i)=>`<button class="qopt" onclick="answerQ(${i})">${o}</button>`).join('')}<div class="qfb" id="qfb"></div><button class="qnext" id="qnext" onclick="qIdx++;renderQuiz()">Siguiente →</button>`;
+}
+function answerQ(idx) {
+  if(qAnswered) return; qAnswered=true;
+  const q=quizData[qIdx];
+  document.querySelectorAll('.qopt').forEach((el,i)=>{ if(i===q.correct) el.classList.add('correct'); else if(i===idx) el.classList.add('wrong'); });
+  const fb=document.getElementById('qfb');
+  fb.style.display='block'; fb.style.background=idx===q.correct?'var(--green-dim)':'var(--red-dim)'; fb.style.color=idx===q.correct?'#306050':'#904040'; fb.textContent=q.fb;
+  document.getElementById('qnext').style.display='block';
+}
+
+// ── INIT ───────────────────────────────────────────────
+setScenario('calma');
+</script>
+</body>
+</html>
